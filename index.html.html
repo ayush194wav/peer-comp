@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Peer Comparison Generator — Equity Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #eff6ff;
+    --border: #e5e5e3;
+    --border2: #d4d4d0;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #929188;
+    --info: #185fa5;
+    --info-bg: #eff6ff;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .logo { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .logo span { color: var(--info); }
+  .badge { font-size: 10px; padding: 2px 8px; background: var(--info-bg); color: var(--info); border-radius: 20px; font-weight: 500; }
+  .topbar-right { font-size: 12px; color: var(--text3); }
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.75rem; }
+  .panel {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .panel-title { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .ig label { display: block; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; font-weight: 500; }
+  .ig input, .ig select {
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .ig input:focus, .ig select:focus { border-color: var(--info); }
+  .ig.full { grid-column: 1/-1; }
+  .btn-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .chip { font-size: 11px; padding: 4px 11px; border-radius: 20px; border: 0.5px solid var(--border2); color: var(--text2); cursor: pointer; background: var(--bg2); transition: all 0.12s; }
+  .chip:hover { border-color: var(--info); color: var(--info); background: var(--info-bg); }
+  .primary-btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    padding: 9px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--text);
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .primary-btn:hover { opacity: 0.82; }
+  .step-panel {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .step-panel.visible { display: block; }
+  .step-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--info-bg); color: var(--info); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-title { font-size: 14px; font-weight: 500; }
+  .step-sub { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .instruction { font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 12px; padding: 10px 14px; background: var(--info-bg); border-radius: var(--radius-sm); border-left: 3px solid var(--info); }
+  .prompt-box {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 160px;
+    overflow-y: auto;
+    position: relative;
+  }
+  .copy-btn { font-size: 11px; padding: 5px 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text2); cursor: pointer; margin-bottom: 12px; }
+  .copy-btn:hover { border-color: var(--text); color: var(--text); }
+  .paste-area {
+    width: 100%; min-height: 90px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .paste-area:focus { border-color: var(--info); }
+  .render-btn { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--text); color: #fff; cursor: pointer; margin-top: 10px; }
+  .render-btn:hover { opacity: 0.82; }
+  .error { font-size: 12px; color: #a32d2d; background: #fcebeb; border-radius: var(--radius-sm); padding: 8px 12px; margin-top: 8px; display: none; line-height: 1.6; }
+  .error.on { display: block; }
+  .results { display: none; }
+  .results.on { display: block; }
+  .comp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .comp-title { font-size: 15px; font-weight: 600; }
+  .comp-meta { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+  .table-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; background: var(--bg); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th { background: var(--bg2); padding: 9px 13px; text-align: right; font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 0.5px solid var(--border); white-space: nowrap; }
+  thead th:first-child { text-align: left; min-width: 150px; }
+  tbody tr { border-bottom: 0.5px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr.subj { background: var(--info-bg); }
+  tbody tr:not(.subj):not(.med):hover { background: var(--bg2); }
+  tbody td { padding: 9px 13px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap; }
+  tbody td:first-child { text-align: left; font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 12px; }
+  tbody tr.subj td:first-child { color: var(--info); }
+  tbody tr.med td { color: var(--text2); font-size: 11px; border-top: 0.5px solid var(--border2); font-style: italic; }
+  tbody tr.med td:first-child { font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: var(--text3); }
+  .kps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 1rem; }
+  .kp { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .kp-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .kp-val { font-size: 15px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  .kp-ctx { font-size: 11px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .box { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .box-label { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 7px; }
+  .box-text { font-size: 13px; line-height: 1.75; color: var(--text); }
+  .footnote { font-size: 11px; color: var(--text3); border-top: 0.5px solid var(--border); padding-top: 10px; font-family: 'IBM Plex Mono', monospace; line-height: 1.6; margin-top: 10px; }
+  .reset-link { font-size: 12px; color: var(--info); cursor: pointer; text-decoration: underline; margin-top: 14px; display: inline-block; }
+  @media (max-width: 640px) {
+    .grid3 { grid-template-columns: 1fr; }
+    .ig.full { grid-column: 1; }
+    .btn-row { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Peer<span>Comp</span>.ai</div>
+    <span class="badge">BETA</span>
+  </div>
+  <div class="topbar-right">Built with Claude · Estimates only · Not for investment use</div>
+</div>
+
+<div class="container">
+  <div class="page-title">AI Peer Comparison Generator</div>
+  <div class="page-sub">Equity research comp tables powered by Claude — Metals & Mining, Banking, IT, Pharma and more</div>
+
+  <!-- INPUT -->
+  <div class="panel">
+    <div class="panel-title">Configure your comp table</div>
+    <div class="grid3">
+      <div class="ig">
+        <label>Subject company</label>
+        <input type="text" id="company" placeholder="e.g. Vedanta Ltd" />
+      </div>
+      <div class="ig">
+        <label>Sector</label>
+        <select id="sector">
+          <option value="">Select sector...</option>
+          <option value="Metals & Mining">Metals & Mining</option>
+          <option value="Steel">Steel</option>
+          <option value="Energy — Oil & Gas">Energy — Oil & Gas</option>
+          <option value="Banking & Financial Services">Banking & Financial Services</option>
+          <option value="Technology — Indian IT Services">Technology — Indian IT Services</option>
+          <option value="FMCG / Consumer Staples">FMCG / Consumer Staples</option>
+          <option value="Pharmaceuticals">Pharmaceuticals</option>
+          <option value="Cement">Cement</option>
+          <option value="Auto & Auto Ancillaries">Auto & Auto Ancillaries</option>
+          <option value="Telecom">Telecom</option>
+        </select>
+      </div>
+      <div class="ig">
+        <label>Market</label>
+        <select id="market">
+          <option value="India (NSE/BSE)">India (NSE/BSE)</option>
+          <option value="Global / Multi-market">Global / Multi-market</option>
+          <option value="ASX (Australia)">ASX (Australia)</option>
+          <option value="LSE (London)">LSE (London)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="ig full">
+        <label>Specify peers (optional — leave blank for AI to select)</label>
+        <input type="text" id="peers" placeholder="e.g. Hindalco, Hindustan Zinc, NMDC — or leave blank" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px">Quick examples:</div>
+        <div class="chips">
+          <span class="chip" onclick="fill('Vedanta Ltd','Metals & Mining','India (NSE/BSE)','Hindalco, Hindustan Zinc, NMDC, Coal India')">Vedanta</span>
+          <span class="chip" onclick="fill('Infosys','Technology — Indian IT Services','India (NSE/BSE)','TCS, Wipro, HCL Tech, Tech Mahindra')">Infosys</span>
+          <span class="chip" onclick="fill('HDFC Bank','Banking & Financial Services','India (NSE/BSE)','ICICI Bank, Axis Bank, Kotak Mahindra Bank, SBI')">HDFC Bank</span>
+          <span class="chip" onclick="fill('Sun Pharma','Pharmaceuticals','India (NSE/BSE)','Dr Reddys, Cipla, Lupin, Divis Labs')">Sun Pharma</span>
+        </div>
+      </div>
+      <button class="primary-btn" onclick="step1()">Generate prompt →</button>
+    </div>
+  </div>
+
+  <!-- STEP: COPY PROMPT -->
+  <div class="step-panel" id="stepPrompt">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Copy this prompt into Claude</div>
+        <div class="step-sub">Open Claude (claude.ai) in another tab, paste this prompt, and send it. Then copy the JSON response and come back to Step 2 below.</div>
+      </div>
+    </div>
+    <div class="prompt-box" id="promptBox"></div>
+    <button class="copy-btn" onclick="copyPrompt()">Copy prompt to clipboard</button>
+  </div>
+
+  <!-- STEP: PASTE RESPONSE -->
+  <div class="step-panel" id="stepPaste">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Paste Claude's JSON response</div>
+        <div class="step-sub">Copy the full JSON from Claude's response and paste it below, then click Render.</div>
+      </div>
+    </div>
+    <div class="instruction">Claude's response will be a block of JSON starting with <code>{"subject":</code> — copy everything from the opening { to the closing } and paste below.</div>
+    <textarea class="paste-area" id="pasteArea" placeholder='Paste JSON here — should start with {"subject": "..."}'></textarea>
+    <div class="error" id="parseErr"></div>
+    <br>
+    <button class="render-btn" onclick="renderFromPaste()">Render comp table →</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="comp-header">
+      <div class="comp-title" id="compTitle"></div>
+      <div class="comp-meta" id="compMeta"></div>
+    </div>
+    <div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="kps" id="kps"></div>
+    <div class="box"><div class="box-label">Analyst commentary</div><div class="box-text" id="commentary"></div></div>
+    <div class="box"><div class="box-label">Valuation positioning</div><div class="box-text" id="valuation"></div></div>
+    <div class="footnote" id="footnote"></div>
+    <span class="reset-link" onclick="reset()">← Generate another comp table</span>
+  </div>
+</div>
+
+<script>
+function fill(c,s,m,p){
+  document.getElementById('company').value=c;
+  document.getElementById('sector').value=s;
+  document.getElementById('market').value=m;
+  document.getElementById('peers').value=p;
+}
+
+function buildPrompt(company,sector,market,peers){
+  return `Generate a peer comparison table for equity research. Return ONLY valid JSON with no markdown fences or explanation.
+
+Subject: ${company} | Sector: ${sector} | Market: ${market}${peers?' | Peers: '+peers:''}
+
+JSON structure to return:
+{"subject":"${company}","sector":"${sector}","peers":[{"name":"string","ticker":"string","market_cap_usd_bn":0.0,"revenue_growth_pct":0.0,"ebitda_margin_pct":0.0,"net_debt_ebitda":0.0,"roe_pct":0.0,"pe_ttm":0.0,"ev_ebitda":0.0,"pb_ratio":0.0,"dividend_yield_pct":0.0,"is_subject":false}],"median":{"revenue_growth_pct":0.0,"ebitda_margin_pct":0.0,"net_debt_ebitda":0.0,"roe_pct":0.0,"pe_ttm":0.0,"ev_ebitda":0.0,"pb_ratio":0.0,"dividend_yield_pct":0.0},"key_metrics":[{"label":"string","value":"string","context":"string","color":"green"}],"analyst_commentary":"string","valuation_positioning":"string","data_note":"string"}
+
+Rules: subject company first with is_subject:true. ${peers?'Use these peers: '+peers:'Select 4-5 most relevant listed peers.'} Use null for N/A metrics. color: green=positive, amber=neutral, red=concern. Include 4 key_metrics. Use realistic sector-appropriate estimates.`;
+}
+
+function step1(){
+  const company=document.getElementById('company').value.trim();
+  const sector=document.getElementById('sector').value;
+  const market=document.getElementById('market').value;
+  const peers=document.getElementById('peers').value.trim();
+  if(!company||!sector){alert('Please enter a company name and select a sector.');return;}
+  const prompt=buildPrompt(company,sector,market,peers);
+  document.getElementById('promptBox').textContent=prompt;
+  document.getElementById('stepPrompt').classList.add('visible');
+  document.getElementById('stepPaste').classList.add('visible');
+  document.getElementById('stepPrompt').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function copyPrompt(){
+  navigator.clipboard.writeText(document.getElementById('promptBox').textContent)
+    .then(()=>{
+      const btn=document.querySelector('.copy-btn');
+      btn.textContent='Copied!';
+      setTimeout(()=>btn.textContent='Copy prompt to clipboard',2000);
+    });
+}
+
+function renderFromPaste(){
+  const raw=document.getElementById('pasteArea').value.trim();
+  const err=document.getElementById('parseErr');
+  err.classList.remove('on');
+  if(!raw){err.textContent='Please paste the JSON response from Claude.';err.classList.add('on');return;}
+  let d;
+  try{
+    const clean=raw.replace(/```json|```/g,'').trim();
+    d=JSON.parse(clean);
+  }catch(e){
+    err.textContent='JSON parse error: '+e.message+'. Make sure you copied the complete response.';
+    err.classList.add('on');return;
+  }
+  render(d);
+}
+
+function f(v,suf='',dec=1){
+  if(v===null||v===undefined)return'—';
+  return parseFloat(v).toFixed(dec)+suf;
+}
+
+function render(d){
+  const cols=[
+    {k:'market_cap_usd_bn',l:'Mkt Cap $bn',s:'',dec:1},
+    {k:'revenue_growth_pct',l:'Rev Growth',s:'%',dec:1},
+    {k:'ebitda_margin_pct',l:'EBITDA Margin',s:'%',dec:1},
+    {k:'net_debt_ebitda',l:'ND/EBITDA',s:'x',dec:1},
+    {k:'roe_pct',l:'RoE',s:'%',dec:1},
+    {k:'pe_ttm',l:'P/E TTM',s:'x',dec:1},
+    {k:'ev_ebitda',l:'EV/EBITDA',s:'x',dec:1},
+    {k:'pb_ratio',l:'P/B',s:'x',dec:1},
+    {k:'dividend_yield_pct',l:'Div Yield',s:'%',dec:1},
+  ];
+  document.getElementById('compTitle').textContent=(d.subject||'')+' — Peer Comp';
+  document.getElementById('compMeta').textContent=(d.sector||'')+' · '+new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'})+' · Analyst estimates';
+  document.getElementById('thead').innerHTML='<tr><th>Company</th>'+cols.map(c=>'<th>'+c.l+'</th>').join('')+'</tr>';
+  let rows='';
+  (d.peers||[]).forEach(p=>{
+    rows+=`<tr class="${p.is_subject?'subj':''}">
+      <td>${p.name}${p.ticker?'<br><span style="font-size:10px;color:var(--text3);font-family:\'IBM Plex Mono\',monospace">'+p.ticker+'</span>':''}</td>`;
+    cols.forEach(c=>{rows+=`<td>${f(p[c.k],c.s,c.dec)}</td>`;});
+    rows+='</tr>';
+  });
+  if(d.median){
+    rows+='<tr class="med"><td>Peer median</td>';
+    cols.forEach(c=>{const v=d.median[c.k];rows+=`<td>${v!=null?f(v,c.s,c.dec):'—'}</td>`;});
+    rows+='</tr>';
+  }
+  document.getElementById('tbody').innerHTML=rows;
+  const cmap={green:'#0f6e56',amber:'#ba7517',red:'#a32d2d'};
+  document.getElementById('kps').innerHTML=(d.key_metrics||[]).map(m=>`
+    <div class="kp">
+      <div class="kp-label">${m.label}</div>
+      <div class="kp-val" style="color:${cmap[m.color]||'var(--text)'}">${m.value}</div>
+      <div class="kp-ctx">${m.context}</div>
+    </div>`).join('');
+  document.getElementById('commentary').textContent=d.analyst_commentary||'';
+  document.getElementById('valuation').textContent=d.valuation_positioning||'';
+  document.getElementById('footnote').textContent=d.data_note||'';
+  document.getElementById('stepPrompt').classList.remove('visible');
+  document.getElementById('stepPaste').classList.remove('visible');
+  document.getElementById('results').classList.add('on');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function reset(){
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('pasteArea').value='';
+  document.getElementById('parseErr').classList.remove('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
