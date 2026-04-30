@@ -3,190 +3,148 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AI Peer Comparison Generator — Equity Research</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>AI Peer Comparison Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #ffffff;
-    --bg2: #f7f7f5;
-    --bg3: #eff6ff;
-    --border: #e5e5e3;
-    --border2: #d4d4d0;
-    --text: #1a1a18;
-    --text2: #5f5e5a;
-    --text3: #929188;
-    --info: #185fa5;
-    --info-bg: #eff6ff;
-    --radius: 10px;
-    --radius-sm: 6px;
+    --bg:#ffffff; --bg2:#f7f7f5; --bg3:#eff6ff;
+    --border:#e5e5e3; --border2:#d4d4d0;
+    --text:#1a1a18; --text2:#5f5e5a; --text3:#929188;
+    --info:#185fa5; --info-bg:#eff6ff;
+    --green:#0f6e56; --amber:#ba7517; --red:#a32d2d;
+    --radius:10px; --radius-sm:6px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'IBM Plex Sans', sans-serif;
-    background: var(--bg2);
-    color: var(--text);
-    font-size: 13px;
-    min-height: 100vh;
-  }
-  .topbar {
-    background: var(--bg);
-    border-bottom: 0.5px solid var(--border);
-    padding: 0 2rem;
-    height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  .topbar-left { display: flex; align-items: center; gap: 10px; }
-  .logo { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
-  .logo span { color: var(--info); }
-  .badge { font-size: 10px; padding: 2px 8px; background: var(--info-bg); color: var(--info); border-radius: 20px; font-weight: 500; }
-  .topbar-right { font-size: 12px; color: var(--text3); }
-  .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
-  .page-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.75rem; }
-  .panel {
-    background: var(--bg);
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1rem;
-  }
-  .panel-title { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .ig label { display: block; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; font-weight: 500; }
-  .ig input, .ig select {
-    width: 100%;
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: 13px;
-    padding: 8px 10px;
-    border: 0.5px solid var(--border2);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  .ig input:focus, .ig select:focus { border-color: var(--info); }
-  .ig.full { grid-column: 1/-1; }
-  .btn-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
-  .chip { font-size: 11px; padding: 4px 11px; border-radius: 20px; border: 0.5px solid var(--border2); color: var(--text2); cursor: pointer; background: var(--bg2); transition: all 0.12s; }
-  .chip:hover { border-color: var(--info); color: var(--info); background: var(--info-bg); }
-  .primary-btn {
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: 13px; font-weight: 500;
-    padding: 9px 22px;
-    border-radius: var(--radius-sm);
-    border: none;
-    background: var(--text);
-    color: #fff;
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .primary-btn:hover { opacity: 0.82; }
-  .step-panel {
-    background: var(--bg);
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1rem;
-    display: none;
-  }
-  .step-panel.visible { display: block; }
-  .step-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--info-bg); color: var(--info); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
-  .step-title { font-size: 14px; font-weight: 500; }
-  .step-sub { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
-  .instruction { font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 12px; padding: 10px 14px; background: var(--info-bg); border-radius: var(--radius-sm); border-left: 3px solid var(--info); }
-  .prompt-box {
-    background: var(--bg2);
-    border: 0.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    color: var(--text2);
-    line-height: 1.6;
-    margin-bottom: 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 160px;
-    overflow-y: auto;
-    position: relative;
-  }
-  .copy-btn { font-size: 11px; padding: 5px 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text2); cursor: pointer; margin-bottom: 12px; }
-  .copy-btn:hover { border-color: var(--text); color: var(--text); }
-  .paste-area {
-    width: 100%; min-height: 90px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    border: 0.5px solid var(--border2);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    resize: vertical;
-    background: var(--bg);
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.15s;
-  }
-  .paste-area:focus { border-color: var(--info); }
-  .render-btn { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: var(--radius-sm); border: 0.5px solid var(--border2); background: var(--text); color: #fff; cursor: pointer; margin-top: 10px; }
-  .render-btn:hover { opacity: 0.82; }
-  .error { font-size: 12px; color: #a32d2d; background: #fcebeb; border-radius: var(--radius-sm); padding: 8px 12px; margin-top: 8px; display: none; line-height: 1.6; }
-  .error.on { display: block; }
-  .results { display: none; }
-  .results.on { display: block; }
-  .comp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
-  .comp-title { font-size: 15px; font-weight: 600; }
-  .comp-meta { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
-  .table-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; background: var(--bg); }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  thead th { background: var(--bg2); padding: 9px 13px; text-align: right; font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 0.5px solid var(--border); white-space: nowrap; }
-  thead th:first-child { text-align: left; min-width: 150px; }
-  tbody tr { border-bottom: 0.5px solid var(--border); }
-  tbody tr:last-child { border-bottom: none; }
-  tbody tr.subj { background: var(--info-bg); }
-  tbody tr:not(.subj):not(.med):hover { background: var(--bg2); }
-  tbody td { padding: 9px 13px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap; }
-  tbody td:first-child { text-align: left; font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 12px; }
-  tbody tr.subj td:first-child { color: var(--info); }
-  tbody tr.med td { color: var(--text2); font-size: 11px; border-top: 0.5px solid var(--border2); font-style: italic; }
-  tbody tr.med td:first-child { font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: var(--text3); }
-  .kps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 1rem; }
-  .kp { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
-  .kp-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
-  .kp-val { font-size: 15px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
-  .kp-ctx { font-size: 11px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
-  .box { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 10px; }
-  .box-label { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 7px; }
-  .box-text { font-size: 13px; line-height: 1.75; color: var(--text); }
-  .footnote { font-size: 11px; color: var(--text3); border-top: 0.5px solid var(--border); padding-top: 10px; font-family: 'IBM Plex Mono', monospace; line-height: 1.6; margin-top: 10px; }
-  .reset-link { font-size: 12px; color: var(--info); cursor: pointer; text-decoration: underline; margin-top: 14px; display: inline-block; }
-  @media (max-width: 640px) {
-    .grid3 { grid-template-columns: 1fr; }
-    .ig.full { grid-column: 1; }
-    .btn-row { flex-direction: column; align-items: flex-start; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg2);color:var(--text);font-size:13px;min-height:100vh}
+
+  /* TOPBAR */
+  .topbar{background:var(--bg);border-bottom:0.5px solid var(--border);padding:0 2rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  .logo{font-size:14px;font-weight:600;letter-spacing:-0.02em}
+  .logo span{color:var(--info)}
+  .badge{font-size:10px;padding:2px 8px;background:var(--info-bg);color:var(--info);border-radius:20px;font-weight:500}
+  .topbar-right{font-size:12px;color:var(--text3)}
+
+  /* LAYOUT */
+  .container{max-width:960px;margin:0 auto;padding:2rem 1.5rem 4rem}
+  .page-title{font-size:22px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px}
+  .page-sub{font-size:13px;color:var(--text2);margin-bottom:1.75rem}
+
+  /* PANELS */
+  .panel{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1rem}
+  .panel-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px}
+
+  /* API KEY SECTION */
+  .key-row{display:flex;gap:10px;align-items:flex-end}
+  .key-row .ig{flex:1}
+  .key-hint{font-size:11px;color:var(--text3);margin-top:6px;line-height:1.5}
+  .key-hint a{color:var(--info);text-decoration:none}
+  .key-hint a:hover{text-decoration:underline}
+  .key-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;margin-top:6px}
+  .dot-saved{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+  /* INPUTS */
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+  .ig label{display:block;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;font-weight:500}
+  .ig input,.ig select{width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);outline:none;transition:border-color 0.15s}
+  .ig input:focus,.ig select:focus{border-color:var(--info)}
+  .ig.full{grid-column:1/-1}
+
+  /* BUTTONS */
+  .btn-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .primary-btn{font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 22px;border-radius:var(--radius-sm);border:none;background:var(--text);color:#fff;cursor:pointer;transition:opacity 0.15s;display:flex;align-items:center;gap:7px}
+  .primary-btn:hover{opacity:0.82}
+  .primary-btn:disabled{opacity:0.4;cursor:not-allowed}
+  .sec-btn{font-family:'IBM Plex Sans',sans-serif;font-size:12px;padding:7px 14px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:var(--bg);color:var(--text2);cursor:pointer}
+  .sec-btn:hover{border-color:var(--text);color:var(--text)}
+
+  /* CHIPS */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+  .chip{font-size:11px;padding:4px 11px;border-radius:20px;border:0.5px solid var(--border2);color:var(--text2);cursor:pointer;background:var(--bg2);transition:all 0.12s}
+  .chip:hover{border-color:var(--info);color:var(--info);background:var(--info-bg)}
+
+  /* LOADING */
+  .loading-panel{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:2rem;text-align:center;margin-bottom:1rem;display:none}
+  .loading-panel.on{display:block}
+  .spinner{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--info);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{font-size:13px;color:var(--text2)}
+  .loading-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+  /* ERROR */
+  .error-box{background:#fcebeb;border:0.5px solid #f09595;border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--red);margin-bottom:1rem;display:none;line-height:1.6}
+  .error-box.on{display:block}
+
+  /* RESULTS */
+  .results{display:none}
+  .results.on{display:block}
+  .comp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+  .comp-title{font-size:15px;font-weight:600}
+  .comp-meta{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+  .table-wrap{overflow-x:auto;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:1rem;background:var(--bg)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead th{background:var(--bg2);padding:9px 13px;text-align:right;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;border-bottom:0.5px solid var(--border);white-space:nowrap}
+  thead th:first-child{text-align:left;min-width:150px}
+  tbody tr{border-bottom:0.5px solid var(--border)}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr.subj{background:var(--info-bg)}
+  tbody tr:not(.subj):not(.med):hover{background:var(--bg2)}
+  tbody td{padding:9px 13px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;white-space:nowrap}
+  tbody td:first-child{text-align:left;font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:12px}
+  tbody tr.subj td:first-child{color:var(--info)}
+  tbody tr.med td{color:var(--text2);font-size:11px;border-top:0.5px solid var(--border2);font-style:italic}
+  tbody tr.med td:first-child{font-family:'IBM Plex Mono',monospace;color:var(--text3);font-weight:400}
+  .kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:1rem}
+  .kp{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px}
+  .kp-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+  .kp-val{font-size:15px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+  .kp-ctx{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5}
+  .box{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:10px}
+  .box-label{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px}
+  .box-text{font-size:13px;line-height:1.75}
+  .footnote{font-size:11px;color:var(--text3);border-top:0.5px solid var(--border);padding-top:10px;font-family:'IBM Plex Mono',monospace;line-height:1.6;margin-top:10px}
+  .reset-link{font-size:12px;color:var(--info);cursor:pointer;text-decoration:underline;margin-top:14px;display:inline-block}
+
+  @media(max-width:640px){
+    .grid3{grid-template-columns:1fr}
+    .ig.full{grid-column:1}
+    .btn-row{flex-direction:column;align-items:flex-start}
+    .key-row{flex-direction:column}
   }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div class="topbar-left">
+  <div style="display:flex;align-items:center;gap:10px">
     <div class="logo">Peer<span>Comp</span>.ai</div>
     <span class="badge">BETA</span>
   </div>
-  <div class="topbar-right">Built with Claude · Estimates only · Not for investment use</div>
+  <div class="topbar-right">Estimates only · Not for investment use</div>
 </div>
 
 <div class="container">
   <div class="page-title">AI Peer Comparison Generator</div>
-  <div class="page-sub">Equity research comp tables powered by Claude — Metals & Mining, Banking, IT, Pharma and more</div>
+  <div class="page-sub">Instant equity research comp tables — Metals & Mining, Banking, IT, Pharma and more</div>
+
+  <!-- API KEY -->
+  <div class="panel" id="keyPanel">
+    <div class="panel-title">Claude API key</div>
+    <div class="key-row">
+      <div class="ig">
+        <label>Your Anthropic API key</label>
+        <input type="password" id="apiKey" placeholder="sk-ant-api03-..." autocomplete="off"/>
+      </div>
+      <button class="sec-btn" onclick="saveKey()">Save key</button>
+    </div>
+    <div class="key-hint">
+      Your key is stored only in your browser session and never sent anywhere except directly to Anthropic's API.<br>
+      Get your key at <a href="https://console.anthropic.com/keys" target="_blank">console.anthropic.com/keys</a> — usage is pay-per-query (~$0.01 per comp table).
+    </div>
+    <div class="key-status" id="keyStatus" style="display:none">
+      <div class="dot-saved"></div>
+      <span style="color:var(--green)">API key saved for this session</span>
+    </div>
+  </div>
 
   <!-- INPUT -->
   <div class="panel">
@@ -194,7 +152,7 @@
     <div class="grid3">
       <div class="ig">
         <label>Subject company</label>
-        <input type="text" id="company" placeholder="e.g. Vedanta Ltd" />
+        <input type="text" id="company" placeholder="e.g. Vedanta Ltd"/>
       </div>
       <div class="ig">
         <label>Sector</label>
@@ -225,7 +183,7 @@
     <div class="grid3">
       <div class="ig full">
         <label>Specify peers (optional — leave blank for AI to select)</label>
-        <input type="text" id="peers" placeholder="e.g. Hindalco, Hindustan Zinc, NMDC — or leave blank" />
+        <input type="text" id="peers" placeholder="e.g. Hindalco, Hindustan Zinc, NMDC — or leave blank"/>
       </div>
     </div>
     <div class="btn-row">
@@ -238,38 +196,22 @@
           <span class="chip" onclick="fill('Sun Pharma','Pharmaceuticals','India (NSE/BSE)','Dr Reddys, Cipla, Lupin, Divis Labs')">Sun Pharma</span>
         </div>
       </div>
-      <button class="primary-btn" onclick="step1()">Generate prompt →</button>
+      <button class="primary-btn" id="runBtn" onclick="generate()">
+        <svg id="btnSpinner" style="display:none;width:14px;height:14px;animation:spin 0.8s linear infinite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" opacity="1"/></svg>
+        <span id="btnTxt">Generate comp table →</span>
+      </button>
     </div>
   </div>
 
-  <!-- STEP: COPY PROMPT -->
-  <div class="step-panel" id="stepPrompt">
-    <div class="step-head">
-      <div class="step-num">1</div>
-      <div>
-        <div class="step-title">Copy this prompt into Claude</div>
-        <div class="step-sub">Open Claude (claude.ai) in another tab, paste this prompt, and send it. Then copy the JSON response and come back to Step 2 below.</div>
-      </div>
-    </div>
-    <div class="prompt-box" id="promptBox"></div>
-    <button class="copy-btn" onclick="copyPrompt()">Copy prompt to clipboard</button>
+  <!-- LOADING -->
+  <div class="loading-panel" id="loadingPanel">
+    <div class="spinner"></div>
+    <div class="loading-text">Generating peer comparison...</div>
+    <div class="loading-sub">Claude is analysing sector peers and building your comp table</div>
   </div>
 
-  <!-- STEP: PASTE RESPONSE -->
-  <div class="step-panel" id="stepPaste">
-    <div class="step-head">
-      <div class="step-num">2</div>
-      <div>
-        <div class="step-title">Paste Claude's JSON response</div>
-        <div class="step-sub">Copy the full JSON from Claude's response and paste it below, then click Render.</div>
-      </div>
-    </div>
-    <div class="instruction">Claude's response will be a block of JSON starting with <code>{"subject":</code> — copy everything from the opening { to the closing } and paste below.</div>
-    <textarea class="paste-area" id="pasteArea" placeholder='Paste JSON here — should start with {"subject": "..."}'></textarea>
-    <div class="error" id="parseErr"></div>
-    <br>
-    <button class="render-btn" onclick="renderFromPaste()">Render comp table →</button>
-  </div>
+  <!-- ERROR -->
+  <div class="error-box" id="errBox"></div>
 
   <!-- RESULTS -->
   <div class="results" id="results">
@@ -284,9 +226,27 @@
     <div class="footnote" id="footnote"></div>
     <span class="reset-link" onclick="reset()">← Generate another comp table</span>
   </div>
+
 </div>
 
 <script>
+// ── API KEY ──────────────────────────────────────────────
+function saveKey(){
+  const k=document.getElementById('apiKey').value.trim();
+  if(!k.startsWith('sk-ant-')){
+    alert('That doesn\'t look like a valid Anthropic API key. It should start with sk-ant-');
+    return;
+  }
+  sessionStorage.setItem('claude_api_key',k);
+  document.getElementById('keyStatus').style.display='flex';
+  document.getElementById('apiKey').value='••••••••••••••••••••••••';
+}
+
+function getKey(){
+  return sessionStorage.getItem('claude_api_key')||document.getElementById('apiKey').value.trim();
+}
+
+// ── FILL EXAMPLES ────────────────────────────────────────
 function fill(c,s,m,p){
   document.getElementById('company').value=c;
   document.getElementById('sector').value=s;
@@ -294,55 +254,76 @@ function fill(c,s,m,p){
   document.getElementById('peers').value=p;
 }
 
-function buildPrompt(company,sector,market,peers){
-  return `Generate a peer comparison table for equity research. Return ONLY valid JSON with no markdown fences or explanation.
-
-Subject: ${company} | Sector: ${sector} | Market: ${market}${peers?' | Peers: '+peers:''}
-
-JSON structure to return:
-{"subject":"${company}","sector":"${sector}","peers":[{"name":"string","ticker":"string","market_cap_usd_bn":0.0,"revenue_growth_pct":0.0,"ebitda_margin_pct":0.0,"net_debt_ebitda":0.0,"roe_pct":0.0,"pe_ttm":0.0,"ev_ebitda":0.0,"pb_ratio":0.0,"dividend_yield_pct":0.0,"is_subject":false}],"median":{"revenue_growth_pct":0.0,"ebitda_margin_pct":0.0,"net_debt_ebitda":0.0,"roe_pct":0.0,"pe_ttm":0.0,"ev_ebitda":0.0,"pb_ratio":0.0,"dividend_yield_pct":0.0},"key_metrics":[{"label":"string","value":"string","context":"string","color":"green"}],"analyst_commentary":"string","valuation_positioning":"string","data_note":"string"}
-
-Rules: subject company first with is_subject:true. ${peers?'Use these peers: '+peers:'Select 4-5 most relevant listed peers.'} Use null for N/A metrics. color: green=positive, amber=neutral, red=concern. Include 4 key_metrics. Use realistic sector-appropriate estimates.`;
-}
-
-function step1(){
+// ── MAIN GENERATE ────────────────────────────────────────
+async function generate(){
   const company=document.getElementById('company').value.trim();
   const sector=document.getElementById('sector').value;
   const market=document.getElementById('market').value;
   const peers=document.getElementById('peers').value.trim();
-  if(!company||!sector){alert('Please enter a company name and select a sector.');return;}
-  const prompt=buildPrompt(company,sector,market,peers);
-  document.getElementById('promptBox').textContent=prompt;
-  document.getElementById('stepPrompt').classList.add('visible');
-  document.getElementById('stepPaste').classList.add('visible');
-  document.getElementById('stepPrompt').scrollIntoView({behavior:'smooth',block:'start'});
-}
+  const apiKey=getKey();
 
-function copyPrompt(){
-  navigator.clipboard.writeText(document.getElementById('promptBox').textContent)
-    .then(()=>{
-      const btn=document.querySelector('.copy-btn');
-      btn.textContent='Copied!';
-      setTimeout(()=>btn.textContent='Copy prompt to clipboard',2000);
-    });
-}
-
-function renderFromPaste(){
-  const raw=document.getElementById('pasteArea').value.trim();
-  const err=document.getElementById('parseErr');
-  err.classList.remove('on');
-  if(!raw){err.textContent='Please paste the JSON response from Claude.';err.classList.add('on');return;}
-  let d;
-  try{
-    const clean=raw.replace(/```json|```/g,'').trim();
-    d=JSON.parse(clean);
-  }catch(e){
-    err.textContent='JSON parse error: '+e.message+'. Make sure you copied the complete response.';
-    err.classList.add('on');return;
+  if(!company||!sector){showErr('Please enter a company name and select a sector.');return;}
+  if(!apiKey||!apiKey.startsWith('sk-ant-')){
+    showErr('Please enter your Anthropic API key above. Get one free at console.anthropic.com/keys');
+    return;
   }
-  render(d);
+
+  hideErr();
+  setLoading(true);
+  document.getElementById('results').classList.remove('on');
+
+  const prompt=`Generate a peer comparison table for equity research. Return ONLY valid JSON with no markdown fences or explanation.
+
+Subject: ${company} | Sector: ${sector} | Market: ${market}${peers?' | Peers: '+peers:''}
+
+JSON structure:
+{"subject":"${company}","sector":"${sector}","peers":[{"name":"string","ticker":"string","market_cap_usd_bn":0.0,"revenue_growth_pct":0.0,"ebitda_margin_pct":0.0,"net_debt_ebitda":0.0,"roe_pct":0.0,"pe_ttm":0.0,"ev_ebitda":0.0,"pb_ratio":0.0,"dividend_yield_pct":0.0,"is_subject":false}],"median":{"revenue_growth_pct":0.0,"ebitda_margin_pct":0.0,"net_debt_ebitda":0.0,"roe_pct":0.0,"pe_ttm":0.0,"ev_ebitda":0.0,"pb_ratio":0.0,"dividend_yield_pct":0.0},"key_metrics":[{"label":"string","value":"string","context":"string","color":"green"}],"analyst_commentary":"string","valuation_positioning":"string","data_note":"string"}
+
+Rules: subject company first with is_subject:true. ${peers?'Use these peers: '+peers:'Select 4-5 most relevant listed peers.'} Use null for N/A metrics (e.g. EBITDA margin for banks). color: green=positive, amber=neutral, red=concern. Include 4 key_metrics. Use realistic sector-appropriate estimates. data_note must state figures are estimates to be verified.`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+
+    if(!res.ok){
+      const e=await res.json().catch(()=>({error:{message:res.statusText}}));
+      const msg=e?.error?.message||res.statusText;
+      if(res.status===401)showErr('Invalid API key. Please check and re-enter your key.');
+      else if(res.status===429)showErr('Rate limit hit. Wait a moment and try again.');
+      else showErr('API error ('+res.status+'): '+msg);
+      return;
+    }
+
+    const data=await res.json();
+    const raw=data.content.map(c=>c.text||'').join('');
+    const clean=raw.replace(/```json|```/g,'').trim();
+
+    let parsed;
+    try{parsed=JSON.parse(clean);}
+    catch(e){showErr('Could not parse response. Try again. ('+e.message+')');return;}
+
+    render(parsed);
+
+  } catch(err){
+    showErr('Network error: '+err.message+'. Check your internet connection and try again.');
+  } finally {
+    setLoading(false);
+  }
 }
 
+// ── RENDER ───────────────────────────────────────────────
 function f(v,suf='',dec=1){
   if(v===null||v===undefined)return'—';
   return parseFloat(v).toFixed(dec)+suf;
@@ -360,44 +341,70 @@ function render(d){
     {k:'pb_ratio',l:'P/B',s:'x',dec:1},
     {k:'dividend_yield_pct',l:'Div Yield',s:'%',dec:1},
   ];
+
   document.getElementById('compTitle').textContent=(d.subject||'')+' — Peer Comp';
   document.getElementById('compMeta').textContent=(d.sector||'')+' · '+new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'})+' · Analyst estimates';
   document.getElementById('thead').innerHTML='<tr><th>Company</th>'+cols.map(c=>'<th>'+c.l+'</th>').join('')+'</tr>';
+
   let rows='';
   (d.peers||[]).forEach(p=>{
     rows+=`<tr class="${p.is_subject?'subj':''}">
-      <td>${p.name}${p.ticker?'<br><span style="font-size:10px;color:var(--text3);font-family:\'IBM Plex Mono\',monospace">'+p.ticker+'</span>':''}</td>`;
+      <td>${p.name}${p.ticker?`<br><span style="font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace">${p.ticker}</span>`:''}</td>`;
     cols.forEach(c=>{rows+=`<td>${f(p[c.k],c.s,c.dec)}</td>`;});
     rows+='</tr>';
   });
+
   if(d.median){
     rows+='<tr class="med"><td>Peer median</td>';
     cols.forEach(c=>{const v=d.median[c.k];rows+=`<td>${v!=null?f(v,c.s,c.dec):'—'}</td>`;});
     rows+='</tr>';
   }
   document.getElementById('tbody').innerHTML=rows;
-  const cmap={green:'#0f6e56',amber:'#ba7517',red:'#a32d2d'};
+
+  const cmap={green:'var(--green)',amber:'var(--amber)',red:'var(--red)'};
   document.getElementById('kps').innerHTML=(d.key_metrics||[]).map(m=>`
     <div class="kp">
       <div class="kp-label">${m.label}</div>
       <div class="kp-val" style="color:${cmap[m.color]||'var(--text)'}">${m.value}</div>
       <div class="kp-ctx">${m.context}</div>
     </div>`).join('');
+
   document.getElementById('commentary').textContent=d.analyst_commentary||'';
   document.getElementById('valuation').textContent=d.valuation_positioning||'';
   document.getElementById('footnote').textContent=d.data_note||'';
-  document.getElementById('stepPrompt').classList.remove('visible');
-  document.getElementById('stepPaste').classList.remove('visible');
   document.getElementById('results').classList.add('on');
   document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+// ── UTILS ────────────────────────────────────────────────
+function setLoading(on){
+  document.getElementById('loadingPanel').classList.toggle('on',on);
+  document.getElementById('runBtn').disabled=on;
+  document.getElementById('btnSpinner').style.display=on?'block':'none';
+  document.getElementById('btnTxt').textContent=on?'Generating...':'Generate comp table →';
+}
+
+function showErr(msg){
+  const b=document.getElementById('errBox');
+  b.textContent=msg;
+  b.classList.add('on');
+  b.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function hideErr(){document.getElementById('errBox').classList.remove('on')}
+
 function reset(){
   document.getElementById('results').classList.remove('on');
-  document.getElementById('pasteArea').value='';
-  document.getElementById('parseErr').classList.remove('on');
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
+// restore key indicator if already saved
+window.addEventListener('load',()=>{
+  if(sessionStorage.getItem('claude_api_key')){
+    document.getElementById('keyStatus').style.display='flex';
+    document.getElementById('apiKey').placeholder='API key saved for this session';
+  }
+});
 </script>
 </body>
 </html>
